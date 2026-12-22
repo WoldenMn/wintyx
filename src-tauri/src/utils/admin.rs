@@ -3,10 +3,13 @@ use std::sync::OnceLock;
 use serde::Serialize;
 use tauri::AppHandle;
 
+#[cfg(test)]
 use super::constants;
 use super::errors::CommandError;
 use super::logger;
+#[cfg(test)]
 use super::process;
+use super::relaunch;
 
 static IS_ADMIN_CACHE: OnceLock<bool> = OnceLock::new();
 
@@ -152,32 +155,21 @@ pub fn relaunch_as_admin_sync(app: AppHandle) -> Result<(), CommandError> {
     let exe = std::env::current_exe().map_err(|e| {
         CommandError::NotFound(format!("Executable Wintyx : {}", e))
     })?;
-    let exe_str = exe.to_string_lossy().to_string();
-    let escaped = process::escape_powershell(&exe_str);
+    let parameters = relaunch::relaunch_parameters(std::process::id());
 
-    let result = process::run(
-        "powershell.exe",
-        &format!(
-            "-NoProfile -Command \"Start-Process -FilePath '{}' -Verb RunAs\"",
-            escaped
-        ),
-        constants::TIMEOUT_MEDIUM,
-    );
-
-    if !result.success {
-        let detail = if !result.stderr.trim().is_empty() {
-            result.stderr.trim().to_string()
-        } else {
-            "UAC refusé ou commande annulée".to_string()
+    if let Err(e) = relaunch::launch_elevated(&exe, &parameters) {
+        let detail = match e {
+            relaunch::LaunchError::Cancelled => "UAC refusé ou invite fermée".to_string(),
+            relaunch::LaunchError::Failed(d) => d,
         };
         logger::warn("admin", &format!("Relance en admin echouee: {}", detail));
         return Err(CommandError::ProcessFailed {
-            command: "Start-Process -Verb RunAs".to_string(),
+            command: "ShellExecuteExW runas".to_string(),
             detail,
         });
     }
 
-    logger::info("admin", "Relance en admin demandee, fermeture de l'instance");
+    logger::info("admin", "Relance en admin lancee, fermeture de l'instance (l'instance elevee attend sa fin)");
     app.exit(0);
     Ok(())
 }

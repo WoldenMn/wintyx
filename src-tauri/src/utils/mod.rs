@@ -8,6 +8,7 @@ pub mod fs_atomic;
 pub mod json_store;
 pub mod known_folders;
 pub mod registry;
+pub mod relaunch;
 pub mod process;
 pub mod logger;
 pub mod paths;

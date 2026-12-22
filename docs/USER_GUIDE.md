@@ -107,6 +107,19 @@ Un profil est un ensemble coherent de reglages appliques en un clic sur six doma
 - **Appliquer** : demande confirmation, prend un snapshot du registre avant d'ecrire, puis rapporte le resultat element par element. Un element absent ou refuse est liste dans le compte rendu, il n'interrompt pas les autres.
 - Le nom et la description d'un profil n'acceptent pas les caracteres de controle.
 
+### Plan de machine
+
+Les reglages propres a un PC, decrits dans un plan JSON prive, avec apercu, retour arriere, garde du lundi, ligne de commande `wintyx-cli`, fichier d'etat pour la supervision et ouverture directe par `--page` : voir [MACHINE_PLANS.md](MACHINE_PLANS.md).
+
+#### Garder un reglage a ta facon
+
+La garde du lundi remet ce qu'une mise a jour a defait, et liste ce qu'elle a remis dans la carte « Garde du lundi ». Pour qu'elle laisse un reglage comme tu l'as mis :
+
+- eteins **Suivi par la garde** sur la carte du reglage ; rallume-le pour qu'elle le suive de nouveau ;
+- ou, sur une ligne qu'elle vient de remettre, choisis **Laisser comme ca** (garder sa valeur a elle) ou **Remettre ma valeur** (retrouver la tienne, droits administrateur).
+
+Sans ecran : `wintyx-cli plan garde-laisser <id>`, `garde-suivre <id>`, `garde-laisses`. Tout vit dans `%APPDATA%\Wintyx\reglages.json`, que tu peux modifier a la main.
+
 ### Nettoyage
 
 Identifie les fichiers temporaires, caches, logs, corbeille.
@@ -309,6 +322,9 @@ Wintyx respecte les recommandations WCAG 2.1 niveau AA :
 | `%LOCALAPPDATA%\Wintyx\RegistryBackups\` | Trace texte de l'ancienne valeur avant chaque ecriture ou suppression dans le registre |
 | `%LOCALAPPDATA%\Wintyx\scores_history.json`, `benchmarks.json` | Historique des scores (90 jours) et des benchmarks |
 | `%APPDATA%\Wintyx\custom_profiles.json` | Profils personnalises |
+| `%APPDATA%\Wintyx\plans\` | Plans de machine (un JSON par PC) |
+| `%APPDATA%\Wintyx\reglages.json` | Publication de l'etat et reglages que la garde laisse (`gardeLaisses`) |
+| `%LOCALAPPDATA%\Wintyx\Plans\` | Journaux, instantanes et bilan de garde des plans de machine |
 | Bureau | Rapports HTML generes depuis le Tableau de bord (`Wintyx_Report_<date>.html`) : ils contiennent le nom de la machine, l'utilisateur et les adresses reseau, a relire avant de les partager |
 
 Aucune donnee n'est envoyee a l'exterieur. Seules sorties reseau : un `ping` (test de connectivite, benchmark) et, sur clic, la lecture de l'IP publique aupres d'`api.ipify.org` (page Reseau).

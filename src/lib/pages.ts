@@ -3,7 +3,7 @@ import {
   LayoutDashboard, SlidersHorizontal, Trash2, Gauge, Power, PackageX,
   ShieldHalf, Server, ShieldCheck, Radar, Activity, HeartPulse, Wifi,
   HardDrive, Cpu, MemoryStick, Download, ListChecks, Archive, GitCompare,
-  ScrollText, Timer, Stethoscope, HelpCircle, Info,
+  ScrollText, Timer, Stethoscope, HelpCircle, Info, ClipboardCheck,
 } from "lucide-react";
 
 export type PageGroup =
@@ -26,6 +26,7 @@ export const PAGES: PageDef[] = [
   { id: "dashboard", label: "Tableau de bord", group: "Principal", keywords: "dashboard accueil home", icon: LayoutDashboard },
 
   { id: "profiles", label: "Profils", group: "Optimisation", keywords: "profil preset bureau gaming performance discretion", icon: SlidersHorizontal },
+  { id: "machine-plan", label: "Plan de machine", group: "Optimisation", keywords: "plan machine optimiser windows garde debloat reglages", icon: ClipboardCheck },
   { id: "cleanup", label: "Nettoyage", group: "Optimisation", keywords: "temp cache corbeille espace", icon: Trash2 },
   { id: "performance", label: "Performance", group: "Optimisation", keywords: "optimiser vitesse", icon: Gauge },
   { id: "startup", label: "Démarrage", group: "Optimisation", keywords: "boot programmes lancement", icon: Power },

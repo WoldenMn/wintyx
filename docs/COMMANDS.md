@@ -206,6 +206,23 @@ Toutes les autres commandes du document sont `async`. Les delais d'`invoke` cote
 | `update_custom_profile` | `Profile` | Modifie un profil personnalise (nom, description, items) |
 | `delete_custom_profile` | `()` | Supprime un profil personnalise (id prefixe `custom_` requis) |
 
+## machine_plans
+| Commande | Retour | Description |
+|----------|--------|-------------|
+| `list_machine_plans` | `Vec<String>` | Plans installes dans `%APPDATA%\Wintyx\plans` |
+| `get_machine_plan` | `MachinePlanView` | Plan et etat lu de chaque operation (apercu, lecture seule) |
+| `apply_machine_plan` | `ResultatView` | Applique les elements choisis : point de restauration, instantane, relecture (admin) |
+| `list_plan_applications` | `Vec<ApplicationView>` | Applications passees, de la plus recente a la plus ancienne |
+| `revert_plan_application` | `ResultatView` | Remet l'etat d'avant d'un instantane (admin) |
+| `get_plan_guard` | `GardeView` | Etat de la tache `wintyx-garde` et dernier bilan |
+| `set_plan_guard` | `String` | Active ou coupe la garde du lundi, sans la supprimer (admin) |
+| `get_guard_tracking` | `SuiviGarde` | Operations laissees par la garde, par element du plan et en liste |
+| `set_guard_tracking` | `SuiviGarde` | Laisse ou suit de nouveau toutes les operations d'un element (`reglages.json`) |
+| `leave_guard_operation` | `Option<String>` | « Laisser comme ca » sur une operation remise au dernier passage |
+| `restore_guard_operation` | `String` | « Remettre ma valeur » : remet l'etat trouve par la garde, puis le laisse (admin) |
+
+Ligne de commande : `wintyx-cli plan lister | apercu | appliquer | annuler | applications | garde | garde-apercu | garde-etat | garde-activer | garde-couper | garde-laisser | garde-suivre | garde-laisses | importer`, codes de sortie 0, 1 (fini avec erreurs), 2 (entree ou droits refuses).
+
 ## snapshot_diff
 | Commande | Retour | Description |
 |----------|--------|-------------|

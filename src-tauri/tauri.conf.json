@@ -1,6 +1,6 @@
 {
   "productName": "Wintyx",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.wintyx.app",
   "build": {
     "beforeDevCommand": "bun run dev",

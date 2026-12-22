@@ -3,6 +3,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use crate::utils::{admin, errors::CommandError, registry};
 
+mod approved;
+
 #[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct StartupItem {
@@ -155,8 +157,15 @@ fn find_disabled_in_dir(dir: &Path, safe_name: &str) -> Option<PathBuf> {
 pub fn get_startup_items() -> Vec<StartupItem> {
     crate::perf_timed!("get_startup_items", {
         let mut items = Vec::new();
-        items.extend(get_registry_startup_items(HKCU_RUN, "HKCU_Run", "Utilisateur courant (registre)", true));
-        items.extend(get_registry_startup_items(HKLM_RUN, "HKLM_Run", "Tous les utilisateurs (registre)", true));
+        for (key, location, display) in [
+            (HKCU_RUN, "HKCU_Run", "Utilisateur courant (registre)"),
+            (HKLM_RUN, "HKLM_Run", "Tous les utilisateurs (registre)"),
+        ] {
+            items.extend(get_registry_startup_items(key, location, display, true).into_iter().map(|mut item| {
+                item.is_enabled = !approved::is_disabled(location, &item.name);
+                item
+            }));
+        }
         items.extend(get_registry_startup_items(HKCU_RUN_DISABLED, "HKCU_Run", "Utilisateur courant (registre)", false));
         items.extend(get_registry_startup_items(HKLM_RUN_DISABLED, "HKLM_Run", "Tous les utilisateurs (registre)", false));
         items.extend(get_registry_startup_items(HKCU_RUNONCE, "HKCU_RunOnce", "Utilisateur courant (RunOnce)", true));
@@ -222,11 +231,13 @@ pub fn enable_startup_item_sync(name: String, location: String) -> Result<(), Co
     }
     let safe_name = sanitize_startup_name(&name)?;
     match location.as_str() {
-        "HKCU_Run" => {
-            registry::move_string_value(HKCU_RUN_DISABLED, HKCU_RUN, &safe_name)?;
-        }
-        "HKLM_Run" => {
-            registry::move_string_value(HKLM_RUN_DISABLED, HKLM_RUN, &safe_name)?;
+        "HKCU_Run" | "HKLM_Run" => {
+            let (run, disabled) = if location == "HKCU_Run" { (HKCU_RUN, HKCU_RUN_DISABLED) } else { (HKLM_RUN, HKLM_RUN_DISABLED) };
+            if registry::get_string(run, &safe_name).is_some() && approved::is_disabled(&location, &safe_name) {
+                approved::enable(&location, &safe_name)?;
+            } else {
+                registry::move_string_value(disabled, run, &safe_name)?;
+            }
         }
         "StartupFolder" => {
             // Chercher dans les dossiers User ET Common (symetrie avec disable),

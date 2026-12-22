@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from "react";
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from "react";
 import { prefetchCommand } from "./hooks/use-invoke";
+import { useStartPage } from "./hooks/use-start-page";
 import type { CommandName } from "./lib/command-names";
 import { PERF_ENABLED } from "./lib/perf-collector";
 import TitleBar from "./components/layout/TitleBar";
@@ -42,6 +43,7 @@ const MonitorPage = lazy(() => import("./components/pages/MonitorPage"));
 const ThreatScanPage = lazy(() => import("./components/pages/ThreatScanPage"));
 const BenchmarkPage = lazy(() => import("./components/pages/BenchmarkPage"));
 const ProfilesPage = lazy(() => import("./components/pages/ProfilesPage"));
+const MachinePlanPage = lazy(() => import("./components/pages/MachinePlanPage"));
 const SnapshotComparePage = lazy(() => import("./components/pages/SnapshotComparePage"));
 const DiagnosticPage = lazy(() => import("./components/pages/DiagnosticPage"));
 
@@ -67,6 +69,7 @@ const pages: Record<string, React.FC> = {
   threats: ThreatScanPage,
   benchmark: BenchmarkPage,
   profiles: ProfilesPage,
+  "machine-plan": MachinePlanPage,
   "snapshots-compare": SnapshotComparePage,
   diagnostic: DiagnosticPage,
   help: HelpPage,
@@ -83,6 +86,8 @@ const PREFETCH_DELAY_MS = 800;
 function App() {
   const [currentPage, setCurrentPage] = useState("dashboard");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const isKnownPage = useCallback((id: string) => id in pages, []);
+  useStartPage(isKnownPage, setCurrentPage);
 
   useEffect(() => {
     // Perf : App mont apres React render. Mesure depuis main.tsx T0.

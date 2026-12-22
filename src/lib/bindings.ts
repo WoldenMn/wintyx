@@ -522,6 +522,108 @@ async restoreSelectedChanges(changes: ChangeRequest[], options: BatchOptions | n
     else return { status: "error", error: e  as any };
 }
 },
+async listMachinePlans() : Promise<string[]> {
+    return await TAURI_INVOKE("list_machine_plans");
+},
+async getMachinePlan(nom: string) : Promise<Result<MachinePlanView, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_machine_plan", { nom }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async applyMachinePlan(nom: string, ids: string[]) : Promise<Result<ResultatView, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("apply_machine_plan", { nom, ids }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async listPlanApplications() : Promise<ApplicationView[]> {
+    return await TAURI_INVOKE("list_plan_applications");
+},
+async revertPlanApplication(instantane: string) : Promise<Result<ResultatView, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("revert_plan_application", { instantane }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getPlanGuard() : Promise<Result<GardeView, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_plan_guard") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setPlanGuard(active: boolean) : Promise<Result<string, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_plan_guard", { active }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getStatePublication() : Promise<boolean> {
+    return await TAURI_INVOKE("get_state_publication");
+},
+async setStatePublication(active: boolean) : Promise<Result<string | null, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_state_publication", { active }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getGuardTracking(nom: string) : Promise<Result<SuiviGarde, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_guard_tracking", { nom }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Allume (`suivi`) ou eteint « Suivi par la garde » pour un element. Sans droits :
+ * seul `reglages.json` est ecrit.
+ */
+async setGuardTracking(nom: string, element: string, suivi: boolean) : Promise<Result<SuiviGarde, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_guard_tracking", { nom, element, suivi }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * « Laisser comme ca » sur une ligne du dernier passage. Sans droits.
+ */
+async leaveGuardOperation(identite: string) : Promise<Result<string | null, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("leave_guard_operation", { identite }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * « Remettre ma valeur » sur une ligne du dernier passage : droits administrateur.
+ */
+async restoreGuardOperation(identite: string) : Promise<Result<string, CommandError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("restore_guard_operation", { identite }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getStartPage() : Promise<string | null> {
+    return await TAURI_INVOKE("get_start_page");
+},
 async getAdminStatus() : Promise<AdminStatus> {
     return await TAURI_INVOKE("get_admin_status");
 },
@@ -565,7 +667,9 @@ threatScanProgress: "threat-scan-progress"
 
 export type AdminStatus = { isAdmin: boolean; canElevate: boolean }
 export type AllScores = { dataProtection: number; services: number; hardening: number; performance: number; bloatware: number | null }
+export type ApercuView = { element: PlanElementView; resume: string; aFaire: number; operations: OperationView[] }
 export type AppDiagnostics = { checks: DiagnosticCheck[]; hasCriticalFailure: boolean }
+export type ApplicationView = { dossier: string; instantane: string; annule: boolean; faites: number }
 export type AvailableItem = { id: string; label: string; category: string }
 export type AvailableItems = { dataProtection: AvailableItem[]; hardening: AvailableItem[]; performance: AvailableItem[]; services: AvailableItem[]; bloatware: AvailableItem[]; startup: AvailableItem[] }
 export type BatchOptions = { dryRun?: boolean }
@@ -582,6 +686,11 @@ plausible?: boolean;
  */
 version?: string | null }
 export type BenchmarkResult = { cpuScore: number; memoryScore: number; diskReadScore: number; diskWriteScore: number; networkLatency: number; overallScore: number; durationMs: number }
+/**
+ * Bilan d'un passage de la garde (`garde-etat.json`). `laisses` compte les
+ * operations sautees parce que l'utilisateur les a laissees (`gardeLaisses`).
+ */
+export type BilanGarde = { date: string; verifies: number; remis: number; erreurs: number; applisRevenues: string[]; laisses?: number; remises?: RemiseGarde[] }
 export type BloatwareItem = { packageName: string; displayName: string; publisher: string; category: string; isInstalled: boolean; version: string }
 export type ChangeRequest = { keyPath: string; valueName: string; changeType: ChangeRequestType; 
 /**
@@ -667,6 +776,7 @@ export type DriverIssue = { id: string; kind: IssueKind; severity: Severity; dev
 export type FirewallProfile = { name: string; isEnabled: boolean | null }
 export type FrontendLogLevel = "warn" | "error"
 export type FrontendSample = { ts: number; cmd: string; argsKey: string; durationMs: number; cacheHit: boolean }
+export type GardeView = { etat: string; bilan: BilanGarde | null }
 export type HardeningCheck = { id: string; category: string; name: string; description: string; riskLevel: string; isSecure: boolean; isUnknown: boolean; isFixable: boolean }
 export type IssueKind = { kind: "duplicate" } | { kind: "phantom" } | { kind: "obsolete" } | { kind: "thirdPartyOem" } | { kind: "unsigned" }
 export type KeyValueChange = 
@@ -675,22 +785,38 @@ export type KeyValueChange =
  * Detecte en mode vs-snapshot, et en mode vs-live pour les cles Wintyx critiques (v2.5.0+).
  */
 { type: "added"; name: string; current: string } | { type: "removed"; name: string; snapshot: string } | { type: "modified"; name: string; snapshot: string; current: string }
+/**
+ * Une operation que la garde laisse : identite (celle de `Operation::identity()`),
+ * element du plan, libelle lisible et date du geste.
+ */
+export type Laisse = { identite: string; element?: string; quoi?: string; le?: string; geste?: string }
 export type LogEntry = { line: string; level: string }
+export type MachinePlanView = { nom: string; machine: string | null; date: string; elements: ApercuView[]; nonTouche: NonToucheView[] }
 export type MemoryConsumer = { name: string; pid: number; memoryMb: number }
 export type MemoryStick = { bankLabel: string; deviceLocator: string; capacityGb: number; speedMhz: number; memoryType: string; formFactor: string; manufacturer: string; partNumber: string }
 export type MemorySummary = { totalGb: number; usedGb: number; availableGb: number; usedPercent: number; slotsFilled: number; totalSlots: number; maxSpeedMhz: number }
 export type NetworkAdapterInfo = { name: string; description: string; macAddress: string; ipAddress: string; subnetMask: string; gateway: string; dnsServers: string; speed: string; status: string; adapterType: string; isConnected: boolean }
+export type NonToucheView = { nom: string; raison: string }
+export type OperationView = { quoi: string; libelle: string; present: boolean; conforme: boolean; erreur: boolean }
 export type PerformanceItem = { id: string; name: string; description: string; category: string; isOptimized: boolean }
 export type PingResult = { host: string; success: boolean; roundtripMs: number; status: string }
+export type PlanElementView = { id: string; famille: string; defaut: boolean; titre: string; pourquoi: string; gain: string; origine: string }
 export type ProcessMetric = { name: string; pid: number; cpuPercent: number; memoryMb: number }
 export type Profile = { id: string; name: string; description: string; dataProtectionIds?: string[]; hardeningIds?: string[]; performanceIds?: string[]; isCustom?: boolean; servicesIds?: string[]; bloatwareIds?: string[]; startupIds?: string[] }
 export type RegistryBackupInfo = { filePath: string; hiveName: string; backupTime: string; fileSizeBytes: number }
 export type RegistryDiff = { keyPath: string; changes: KeyValueChange[] }
+/**
+ * Une operation que la garde a remise : ce qu'elle a trouve et ce qu'elle a remis.
+ * `avant` garde l'etat complet trouve, pour « Remettre ma valeur » ; il reste dans
+ * `garde-etat.json` et n'est pas decrit cote TypeScript (`trouve` en donne le libelle).
+ */
+export type RemiseGarde = { quoi: string; element: string; identite: string; trouve: string; remis: string }
 export type RestorePointInfo = { description: string; creationTime: string; sequenceNumber: number; restoreType: string }
 /**
  * Resultat d'une demande de point de restauration qui a abouti cote PowerShell.
  */
 export type RestorePointOutcome = "created" | "skippedWindowsLimit"
+export type ResultatView = { dossier: string; erreurs: number; lignes: string[] }
 export type ScheduledTaskInfo = { name: string; path: string; state: string; author: string; description: string; lastRunTime: string; nextRunTime: string; actionPath: string; actionArguments: string; 
 /**
  * Indice fort : technique d'exécution ou de téléchargement détournée (commande encodée,
@@ -733,6 +859,15 @@ restorePointCreated: boolean;
  */
 restorePointLimited: boolean; registryBackups: BatchResult; timestamp: string; actionName: string }
 export type StartupItem = { name: string; command: string; location: string; locationDisplay: string; isEnabled: boolean }
+/**
+ * Suivi d'un element par la garde : operations laissees sur le total.
+ */
+export type SuiviElement = { id: string; laissees: number; total: number }
+/**
+ * Suivi de chaque element d'un plan, toutes les operations laissees, et ce qu'il
+ * faut dire sur `reglages.json`.
+ */
+export type SuiviGarde = { elements: SuiviElement[]; laisses: Laisse[]; note: string | null }
 export type SystemInfoData = { osName: string; cpuName: string; totalRamGb: number; usedRamGb: number; diskUsedPercent: number; uptimeSeconds: number; computerName: string; antivirusName: string; cpuUsage: number; gpuName: string; cpuCores: number; cpuClockMhz: number }
 export type SystemMetrics = { cpuUsage: number; cpuPerCore: number[]; ramUsedGb: number; ramTotalGb: number; ramPercent: number; topProcesses: ProcessMetric[] }
 export type ThreatCategory = { name: string; scanned: number; threatsFound: number; riskLevel: string; failed: boolean }

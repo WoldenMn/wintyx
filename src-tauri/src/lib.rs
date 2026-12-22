@@ -88,6 +88,20 @@ fn build_specta_builder() -> Builder<tauri::Wry> {
         commands::snapshot_diff::diff_snapshot_vs_live,
         commands::snapshot_diff::diff_snapshot_vs_snapshot,
         commands::snapshot_diff::restore_selected_changes,
+        commands::machine_plans::list_machine_plans,
+        commands::machine_plans::get_machine_plan,
+        commands::machine_plans::apply_machine_plan,
+        commands::machine_plans::list_plan_applications,
+        commands::machine_plans::revert_plan_application,
+        commands::machine_plans::get_plan_guard,
+        commands::machine_plans::set_plan_guard,
+        commands::machine_plans::get_state_publication,
+        commands::machine_plans::set_state_publication,
+        commands::machine_plans::garde_commandes::get_guard_tracking,
+        commands::machine_plans::garde_commandes::set_guard_tracking,
+        commands::machine_plans::garde_commandes::leave_guard_operation,
+        commands::machine_plans::garde_commandes::restore_guard_operation,
+        commands::start_page::get_start_page,
         utils::admin::get_admin_status,
         utils::admin::relaunch_as_admin,
         commands::perf::perf_dump_frontend,
@@ -127,8 +141,14 @@ fn bindings_path(manifest_dir: &str) -> std::path::PathBuf {
         .join("bindings.ts")
 }
 
+/// Point d'entree de `wintyx-cli` (plans de machine en ligne de commande).
+pub fn cli_main(args: Vec<String>) -> i32 {
+    commands::machine_plans::cli::run(args)
+}
+
 pub fn run() {
     utils::logger::init();
+    utils::relaunch::wait_for_previous_instance();
 
     let specta_builder = build_specta_builder();
 
@@ -138,6 +158,9 @@ pub fn run() {
         .expect("Failed to export bindings");
 
     let result = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            commands::start_page::on_second_instance(app, argv);
+        }))
         .invoke_handler(specta_builder.invoke_handler())
         .run(tauri::generate_context!());
 

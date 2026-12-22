@@ -282,8 +282,10 @@ pub fn get_value_names(path: &str) -> Vec<String> {
 
 mod backup;
 mod read;
+mod typed;
 mod within;
 pub use read::read_dword;
+pub use typed::{read_value, write_value, RegData};
 pub use within::is_same_or_subkey;
 
 pub use backup::path_hash;

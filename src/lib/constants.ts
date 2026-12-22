@@ -35,6 +35,8 @@ const INVOKE_TIMEOUT_OVERRIDES_MS: Readonly<Record<string, number>> = {
   run_benchmark: INVOKE_TIMEOUT_BACKEND_120S_MS,
   generate_report: INVOKE_TIMEOUT_BACKEND_120S_MS,
   create_pre_batch_snapshot: INVOKE_TIMEOUT_BACKEND_120S_MS,
+  get_machine_plan: INVOKE_TIMEOUT_BACKEND_120S_MS,
+  get_plan_guard: INVOKE_TIMEOUT_BACKEND_60S_MS,
 };
 
 export function invokeTimeoutFor(command: string): number {

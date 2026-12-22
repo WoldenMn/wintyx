@@ -15,6 +15,11 @@ pub const TIMEOUT_RESTORE: u64 = 120_000;
 /// Delai maximum d'une requete WMI avant abandon (Winmgmt fige).
 pub const TIMEOUT_WMI: u64 = TIMEOUT_EXTRA;
 
+/// Pause de la garde du lundi avant de refaire une lecture qui a echoue.
+pub const PAUSE_RELECTURE_GARDE_MS: u64 = 2_000;
+
+pub const RELAUNCH_WAIT_PREVIOUS_MS: u64 = TIMEOUT_LONG;
+
 /// Seuil d'espace disque bas sur %LOCALAPPDATA% (auto-diagnostic v2.17.0).
 /// En dessous, le check stockage passe en Warning (snapshots/logs a risque).
 pub const DIAG_DISK_LOW_BYTES: u64 = 500 * 1024 * 1024; // 500 Mo

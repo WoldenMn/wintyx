@@ -21,7 +21,8 @@ mod system_protection;
 
 use registry_backup::{batch_timestamp, hive_name_from_stem, RegistryBackupInfo};
 use registry_export::export_critical_keys;
-use restore_point::{RestorePointInfo, RestorePointOutcome};
+use restore_point::RestorePointInfo;
+pub use restore_point::RestorePointOutcome;
 use snapshot::{restore_point_state, truncate_action_name, SnapshotInfo};
 
 pub use system_protection::PolicyState;

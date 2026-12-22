@@ -27,8 +27,7 @@ pub fn run(program: &str, args: &str, timeout_ms: u64) -> CmdResult {
             exit_code: -1,
         };
     };
-    let mut cmd = Command::new(executable);
-    cmd.args(&parts);
+    let mut cmd = command_for(executable, &parts, is_powershell(program));
 
     #[cfg(windows)]
     {
@@ -71,6 +70,19 @@ pub fn run(program: &str, args: &str, timeout_ms: u64) -> CmdResult {
             exit_code: -1,
         },
     }
+}
+
+// Lance depuis pwsh 7, Windows PowerShell 5.1 heriterait d'un PSModulePath qui
+// place les modules de PowerShell 7 en tete : Get-Acl et les autres cmdlets
+// autochargees y echouent (CouldNotAutoloadMatchingModule). Sans la variable,
+// 5.1 reconstruit ses propres chemins.
+fn command_for<P: AsRef<std::ffi::OsStr>>(executable: P, parts: &[String], powershell: bool) -> Command {
+    let mut cmd = Command::new(executable);
+    cmd.args(parts);
+    if powershell {
+        cmd.env_remove("PSModulePath");
+    }
+    cmd
 }
 
 fn is_powershell(program: &str) -> bool {
@@ -200,6 +212,28 @@ mod tests {
         assert!(out.success, "{}", out.stderr);
         let v: serde_json::Value = serde_json::from_str(out.stdout.trim()).expect("JSON valide");
         assert_eq!(v["D"], "a \u{201C}b\u{201D} c");
+    }
+
+    #[test]
+    fn powershell_drops_the_inherited_module_path() {
+        // Cause racine du rouge de la garde : un PSModulePath de pwsh 7
+        // herite fait echouer Get-Acl dans PowerShell 5.1.
+        let ps = command_for("powershell.exe", &[], true);
+        let retire = ps.get_envs().any(|(k, v)| k.eq_ignore_ascii_case("PSModulePath") && v.is_none());
+        assert!(retire, "PSModulePath doit etre retire pour PowerShell");
+        let autre = command_for("sc.exe", &[], false);
+        assert_eq!(autre.get_envs().count(), 0, "les autres outils gardent leur environnement");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn powershell_reads_an_acl_whatever_the_parent_shell() {
+        let out = run(
+            "powershell.exe",
+            "-NoProfile -Command \"(Get-Acl -LiteralPath $env:SystemRoot).Owner\"",
+            10_000,
+        );
+        assert!(out.success && !out.stdout.trim().is_empty(), "{}", out.stderr);
     }
 
     #[test]

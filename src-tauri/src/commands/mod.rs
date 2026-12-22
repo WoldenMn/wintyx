@@ -26,3 +26,5 @@ pub mod profiles;
 pub mod snapshot_diff;
 pub mod perf;
 pub mod frontend_log;
+pub mod machine_plans;
+pub mod start_page;

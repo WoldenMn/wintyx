@@ -1,5 +1,6 @@
 //! Dossiers connus de Windows : le Bureau suit la redirection (OneDrive, profil
-//! itinerant) que `USERPROFILE\Desktop` ne voit pas.
+//! itinerant) que `USERPROFILE\Desktop` ne voit pas ; `Program Files` est lu au
+//! systeme, pas dans une variable d'environnement que l'utilisateur peut changer.
 
 use std::path::PathBuf;
 
@@ -16,6 +17,13 @@ const FOLDERID_DESKTOP: Guid = Guid {
     data2: 0xDB2C,
     data3: 0x424C,
     data4: [0xB0, 0x29, 0x7F, 0xE9, 0x9A, 0x87, 0xC6, 0x41],
+};
+
+const FOLDERID_PROGRAM_FILES: Guid = Guid {
+    data1: 0x905E_63B6,
+    data2: 0xC1BF,
+    data3: 0x494E,
+    data4: [0xB2, 0x9C, 0x65, 0xB7, 0x32, 0xD3, 0xD2, 0x1A],
 };
 
 #[link(name = "shell32")]
@@ -37,12 +45,22 @@ pub fn desktop_dir() -> PathBuf {
     known_desktop().unwrap_or_else(fallback_desktop)
 }
 
+/// `Program Files` de la machine (64 bits pour un binaire 64 bits), ou `None`
+/// si Windows ne le donne pas : l'appelant refuse alors plutot que de deviner.
+pub fn program_files_dir() -> Option<PathBuf> {
+    known_folder(&FOLDERID_PROGRAM_FILES)
+}
+
 fn known_desktop() -> Option<PathBuf> {
+    known_folder(&FOLDERID_DESKTOP)
+}
+
+fn known_folder(id: &Guid) -> Option<PathBuf> {
     let mut raw: *mut u16 = std::ptr::null_mut();
     // SAFETY : `raw` est un pointeur de sortie valide ; en cas de succes la
     // chaine UTF-16 terminee par NUL est allouee par le systeme et liberee
     // par CoTaskMemFree apres copie.
-    let hr = unsafe { SHGetKnownFolderPath(&FOLDERID_DESKTOP, 0, std::ptr::null_mut(), &mut raw) };
+    let hr = unsafe { SHGetKnownFolderPath(id, 0, std::ptr::null_mut(), &mut raw) };
     if raw.is_null() {
         return None;
     }
@@ -71,6 +89,12 @@ fn fallback_desktop() -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn program_files_is_resolved_to_an_existing_directory() {
+        let dir = program_files_dir().expect("SHGetKnownFolderPath doit repondre");
+        assert!(dir.is_dir() && dir.is_absolute(), "{}", dir.display());
+    }
 
     #[test]
     fn desktop_is_resolved_to_an_existing_directory() {
