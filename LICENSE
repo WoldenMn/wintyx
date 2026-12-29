@@ -1,0 +1,139 @@
+Wintyx : licence d'utilisation gratuite
+
+Copyright (c) 2026 WOLDENM. Tous droits réservés, sauf ceux donnés ci-dessous.
+
+Cette licence couvre l'application Wintyx à partir de la version 1.2.0 :
+l'installeur publié par WOLDENM, les programmes qu'il pose, la documentation, le nom et les
+visuels (logo, icônes, captures). Le code source de ces versions n'est pas publié.
+
+1. Ce que vous pouvez faire, gratuitement et sans limite de durée
+
+   - Installer et utiliser Wintyx sur autant d'ordinateurs que vous voulez, chez vous comme
+     au travail. Ce que vous créez avec reste à vous.
+   - Garder une copie de sauvegarde de l'installeur.
+   - Donner l'installeur d'origine à quelqu'un, gratuitement, sans le modifier et avec cette
+     licence.
+
+2. Ce qui demande l'accord écrit de WOLDENM
+
+   - Modifier Wintyx, même pour corriger une erreur, ou distribuer une version modifiée.
+   - Vendre ou louer Wintyx, ou l'intégrer à un autre produit ou à un autre service.
+   - Décompiler ou désassembler les programmes, ou en reconstituer le code source, au-delà de
+     ce que la loi permet.
+   - Retirer les mentions de droits, ou reprendre le nom et les visuels pour un autre produit.
+
+   Ce que la loi vous garantit reste permis sans rien demander : la copie de sauvegarde ;
+   observer, étudier et tester le fonctionnement ou la sécurité de l'application ; décompiler
+   ce qui est indispensable pour la faire marcher avec un autre logiciel (article L. 122-6-1
+   du code de la propriété intellectuelle ; articles 5 et 6 de la directive 2009/24/CE). Une
+   faille se signale en privé : SECURITY.md, sur la page du projet, dit comment.
+
+3. Composants d'autres auteurs
+
+   Wintyx contient des composants écrits par d'autres. Chacun garde sa propre licence,
+   donnée dans LICENCES-TIERCES.txt. Pour chacun d'eux, c'est sa licence qui passe avant ce
+   texte, et rien ici ne réduit les droits qu'elle vous donne.
+
+4. Fouille de textes et de données, entraînement d'IA
+
+   WOLDENM s'oppose expressément à toute fouille de textes et de données sur Wintyx, sa
+   documentation, son nom, ses visuels et le dépôt qui les publie, y compris pour entraîner,
+   ajuster ou évaluer des modèles d'intelligence artificielle (articles L. 122-5-3, III, et
+   L. 122-6-1, VI, du code de la propriété intellectuelle ; article 4, paragraphe 3, de la
+   directive (UE) 2019/790). Pour la documentation et les visuels, la recherche scientifique
+   prévue au II de l'article L. 122-5-3 reste ouverte, et elle seule.
+
+5. Garantie et responsabilité
+
+   L'application est gratuite et fournie en l'état, sans autre garantie que celles que la loi
+   impose. WOLDENM ne répond pas des dommages liés à son utilisation, sauf dans les cas où la
+   loi interdit de s'en décharger, par exemple pour un produit défectueux. Si vous êtes un
+   consommateur, ce texte ne retire et ne réduit aucun des droits que la loi vous donne.
+
+6. Versions, fin des droits et droit applicable
+
+   Chaque version garde la licence avec laquelle elle est sortie. Les versions déjà publiées
+   (1.0.0, 1.1.0) restent sous licence MIT, code source compris. Seules les versions à
+   partir de 1.2.0 suivent le présent texte.
+
+   Les droits du point 1 s'arrêtent si vous ne respectez pas cette licence.
+
+   Le droit français s'applique, sans priver un consommateur de la protection que lui donne la
+   loi de son pays. Le texte français fait foi ; la traduction anglaise est là pour aider.
+
+7. Propre à Wintyx
+
+   Wintyx modifie des réglages de Windows. Lisez ce qu'une action va changer avant de la
+   lancer et gardez une sauvegarde de vos données.
+
+
+-------------------------------------------------------------------------------------------
+
+
+Wintyx: free-to-use license (courtesy translation, the French text prevails)
+
+Copyright (c) 2026 WOLDENM. All rights reserved, except those granted below.
+
+This license covers the Wintyx application from version 1.2.0 onwards: the
+installer published by WOLDENM, the programs it installs, the documentation, the name and the
+visual assets (logo, icons, screenshots). The source code of these versions is not published.
+
+1. What you may do, free of charge and with no time limit
+
+   - Install and use Wintyx on as many computers as you like, at home or at work. What you
+     create with it remains yours.
+   - Keep a backup copy of the installer.
+   - Give the original installer to someone else, free of charge, unmodified and with this
+     license.
+
+2. What requires written permission from WOLDENM
+
+   - Modifying Wintyx, even to correct an error, or distributing a modified version.
+   - Selling or renting Wintyx, or including it in another product or service.
+   - Decompiling or disassembling the programs, or reconstructing their source code, beyond
+     what the law allows.
+   - Removing copyright notices, or reusing the name and visual assets for another product.
+
+   What the law guarantees remains allowed without asking: the backup copy; observing, studying
+   and testing how the application works, or its security; decompiling what is indispensable to
+   make it work with other software (Article L. 122-6-1 of the French Intellectual Property Code;
+   Articles 5 and 6 of Directive 2009/24/EC). Please report a vulnerability privately:
+   SECURITY.md, on the project page, explains how.
+
+3. Components by other authors
+
+   Wintyx contains components written by others. Each one keeps its own license, given in
+   LICENCES-TIERCES.txt. For each of them, that license takes precedence over this text, and
+   nothing here reduces the rights it grants you.
+
+4. Text and data mining, AI training
+
+   WOLDENM expressly opts out of any text and data mining of Wintyx, its documentation, its
+   name, its visual assets and the repository that publishes them, including the training,
+   fine-tuning or evaluation of artificial intelligence models (Articles L. 122-5-3, III, and
+   L. 122-6-1, VI, of the French Intellectual Property Code; Article 4(3) of Directive (EU)
+   2019/790). For the documentation and the visual assets, only the scientific research
+   provided for in paragraph II of Article L. 122-5-3 remains open.
+
+5. Warranty and liability
+
+   The application is free of charge and provided as is, with no warranty other than those the law
+   requires. WOLDENM is not liable for damages arising from its use, except where the law does
+   not allow such an exclusion, for example for a defective product. If you are a consumer,
+   this text neither removes nor reduces any of the rights the law gives you.
+
+6. Versions, termination and governing law
+
+   Each version keeps the license it was released under. The versions already published
+   (1.0.0, 1.1.0) remain under the MIT license, source code included. Only versions from
+   1.2.0 onwards follow this text.
+
+   The rights in section 1 end if you do not comply with this license.
+
+   French law applies, without depriving a consumer of the protection given by the law of their
+   own country. The French text prevails; this translation is provided for convenience.
+
+7. Specific to Wintyx
+
+   Wintyx changes Windows settings. Read what an action is about to change before running it,
+   and keep a backup of your data.
